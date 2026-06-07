@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Vision Nice Open — Prise de rendez-vous</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#2d6a4f; --green-light:#52b788; --green-pale:#d8f3dc;
+  --blue-pale:#dbe9ff; --blue-mid:#93bfff;
+  --teal-pale:#cce8e4; --teal-mid:#72b5ae;
+  --pink-pale:#fde8e8; --red:#dc2626;
+  --black:#1a1a1a; --gray:#6b7280; --gray-light:#f4f4f2;
+  --border:#e5e7eb; --white:#ffffff;
+  --day-sep:3px solid #bfcfdf;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f0f4f1;color:var(--black);min-height:100vh}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#1a3a4f 0%,#0d2233 100%);
+  color:white;padding:14px 24px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  box-shadow:0 3px 16px rgba(0,0,0,0.25);
+}
+.header-text{flex:1;min-width:160px}
+.header-text h1{font-family:'DM Serif Display',serif;font-size:36px;font-weight:400;letter-spacing:0.6px;line-height:1.15}
+.header-text p{font-size:13px;opacity:0.75;margin-top:5px}
+.phone-badge{font-size:22px;font-weight:700;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:10px 22px;white-space:nowrap;letter-spacing:0.5px}
+
+/* BOOK BAR */
+.book-bar{background:var(--white);border-bottom:1px solid var(--border);padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.book-bar-texts{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:center}
+.book-bar p{font-size:13px;color:var(--gray)}
+.book-bar .lang-sep{color:#ddd;font-size:14px}
+.btn-book-main{
+  background:#c8102e;color:white;border:none;border-radius:12px;
+  padding:14px 40px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background 0.15s;white-space:nowrap;
+  box-shadow:0 4px 18px rgba(200,16,46,0.4);letter-spacing:0.3px;
+  width:fit-content;
+}
+.btn-book-main:hover{background:#a50d26;box-shadow:0 6px 22px rgba(200,16,46,0.5);}
+
+/* WEEK NAV */
+.week-nav{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.week-nav button{background:var(--gray-light);border:none;border-radius:8px;width:34px;height:34px;font-size:18px;cursor:pointer;color:var(--black);transition:background 0.15s;display:flex;align-items:center;justify-content:center}
+.week-nav button:hover{background:var(--green-pale);color:var(--green)}
+.btn-today{font-size:13px;padding:6px 14px;background:#0d2233 !important;color:white !important;border-radius:8px !important;width:auto !important;height:auto !important}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;padding:0 0 90px}
+table{min-width:720px;width:100%;border-collapse:collapse;font-size:12.5px;border-top:none}
+
+thead th{
+  background:var(--white);border-bottom:2px solid var(--border);border-top:none;
+  padding:8px 5px;text-align:center;font-weight:600;color:var(--gray);
+  white-space:nowrap;position:sticky;top:56px;z-index:5;
+}
+thead tr:nth-child(2) th{
+  background:#f3f6fa;padding:8px 5px 10px;
+}
+thead th.time-th{width:58px;font-size:11px;background:#fafafa;border-right:2px solid var(--border)}
+
+/* Day separator — left border on first physio column of each day */
+th.day-first, td.day-first{border-left:var(--day-sep) !important}
+
+.day-pill{display:inline-block;border-radius:16px;padding:5px 14px;font-size:12px;font-weight:700;margin-bottom:0;letter-spacing:0.3px;background:#e8edf5;color:#0d2233}
+.day-date-sub{font-size:11px;color:var(--gray);font-weight:500;display:block;margin-bottom:4px;letter-spacing:0.2px}
+.physio-tag{font-size:10px;font-weight:600;display:inline-block;padding:3px 10px;border-radius:10px;margin-top:5px}
+.tag-k{background:var(--blue-pale);color:#1e40af}
+.tag-a{background:var(--teal-pale);color:#0f5249}
+
+thead th.today-col .day-pill{background:#c8102e;color:white}
+thead th.today-col{background:#fff5f6}
+
+td{border:1px solid #e8e8e8;padding:2px 3px;vertical-align:middle;height:28px}
+tbody tr:first-child td{border-top:none}
+td.time-cell{text-align:right;padding-right:8px;font-size:11.5px;color:var(--gray);background:#fafafa !important;font-variant-numeric:tabular-nums;border-right:2px solid var(--border);white-space:nowrap}
+td.time-cell.hour-mark{font-weight:700;color:#374151}
+tbody tr:nth-child(even) td:not(.time-cell):not(.hatch-cell){background:#fafefe}
+tbody tr:hover td:not(.time-cell):not(.hatch-cell){background:#f0f7f2}
+
+/* SLOTS */
+.slot{width:100%;height:24px;border:1.5px dashed #d1d5db;border-radius:6px;background:transparent;cursor:pointer;font-size:11px;color:#b0b7c0;text-align:center;transition:all 0.15s;display:flex;align-items:center;justify-content:center}
+.slot:hover{border-color:#c8102e;background:#fff0f2;color:#c8102e;border-style:solid}
+.slot.booked-k{background:var(--blue-pale);border:1.5px solid var(--blue-mid);color:#1e40af;cursor:pointer;font-weight:500;justify-content:flex-start;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}
+.slot.booked-a{background:var(--teal-pale);border:1.5px solid var(--teal-mid);color:#0f5249;cursor:pointer;font-weight:500;justify-content:flex-start;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}
+.slot.hatch{background-image:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(0,0,0,0.07) 4px,rgba(0,0,0,0.07) 8px);background-color:#f3f3f3;border:1px solid #ddd;border-style:solid;color:#ccc;cursor:not-allowed;font-size:10px}
+td.hatch-cell{background-image:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(0,0,0,0.05) 4px,rgba(0,0,0,0.05) 8px) !important;background-color:#f4f4f4 !important}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:18px;padding:26px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,0.25);animation:pop 0.2s ease}
+@keyframes pop{from{transform:scale(0.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.modal-header h2{font-family:'DM Serif Display',serif;font-size:20px;font-weight:400;color:var(--black);line-height:1.2}
+.modal-header .slot-info{font-size:12px;color:var(--gray);margin-top:4px}
+.close-btn{background:var(--gray-light);border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;color:var(--gray);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+.field{margin-bottom:13px}
+.field label{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:0.6px;display:block;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--black);background:var(--white);transition:border-color 0.15s;outline:none}
+.field input:focus,.field select:focus{border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,0.08)}
+.field input.error,.field select.error{border-color:#ef4444}
+.row-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dt-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* PHYSIO CHOICE */
+.physio-choice{display:flex;gap:10px}
+.physio-btn{flex:1;padding:10px 8px;border:1.5px solid var(--border);border-radius:9px;background:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.15s}
+.physio-btn:hover{border-color:#c8102e;color:var(--black)}
+.physio-btn.sel-k{border-color:var(--blue-mid);background:var(--blue-pale);color:#1e40af}
+.physio-btn.sel-a{border-color:var(--teal-mid);background:var(--teal-pale);color:#0f5249}
+.pdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dk{background:var(--blue-mid)}.da{background:var(--teal-mid)}
+.physio-choice.err .physio-btn{border-color:#ef4444}
+
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.btn-cancel-modal{flex:1;padding:11px;border:1.5px solid var(--border);background:transparent;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;color:var(--gray)}
+.btn-confirm{flex:2;padding:11px;background:#c8102e;border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:white;cursor:pointer;transition:background 0.15s}
+.btn-confirm:hover{background:#a50d26}
+
+/* CANCEL MODAL */
+.cancel-info{background:var(--pink-pale);border-radius:9px;padding:10px 14px;font-size:13px;color:#7f1d1d;margin-bottom:16px;line-height:1.6}
+.btn-del{flex:2;padding:11px;background:#dc2626;border:none;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:white;cursor:pointer}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(30px);background:#0d2233;color:white;padding:12px 22px;border-radius:30px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:all 0.3s ease;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error-toast{background:#dc2626}
+
+/* LEGEND */
+.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;background:var(--white);border-top:1px solid var(--border);font-size:12px;color:var(--gray);position:fixed;bottom:0;left:0;right:0;z-index:9}
+.li{display:flex;align-items:center;gap:5px}
+.ld{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+
+/* EMAILJS CONFIG BANNER */
+
+@media(max-width:600px){
+  header{padding:12px}
+  .header-logo{width:50px;height:50px}
+  .row-fields,.dt-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-text">
+    <h1>New Vision Nice Open</h1>
+    <p>Kilian Lopez Renson &amp; Alison Fimat — Physiothérapie</p>
+  </div>
+  <span class="phone-badge">📞 +33 6 03 79 08 74</span>
+</header>
+
+<div class="book-bar">
+  <div class="book-bar-texts">
+    <p>Sélectionnez un créneau dans le tableau ou utilisez le bouton ci-dessous.</p>
+    <span class="lang-sep">|</span>
+    <p>Select a slot in the table or use the button below.</p>
+  </div>
+  <button class="btn-book-main" onclick="openModalFree()">
+    Prendre rendez-vous &nbsp;/&nbsp; Book an appointment
+  </button>
+</div>
+
+<div class="week-nav">
+  <button onclick="changeWeek(-1)" aria-label="Semaine précédente">‹</button>
+  <button onclick="changeWeek(1)" aria-label="Semaine suivante">›</button>
+  <button class="btn-today" onclick="goToday()">Aujourd'hui</button>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="legend">
+  <span class="li"><span class="ld" style="background:var(--blue-pale);border:1.5px solid var(--blue-mid)"></span>Kilian</span>
+  <span class="li"><span class="ld" style="background:var(--teal-pale);border:1.5px solid var(--teal-mid)"></span>Alison</span>
+
+  <span class="li"><span class="ld" style="background:transparent;border:1.5px dashed #d1d5db"></span>Disponible</span>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="overlay" id="modal" onclick="handleOvClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Prendre rendez-vous</h2>
+        <div class="slot-info" id="modal-info"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="dt-row">
+      <div class="field"><label>Jour *</label><select id="inp-day"></select></div>
+      <div class="field"><label>Heure *</label><select id="inp-time"></select></div>
+    </div>
+    <div class="field">
+      <label>Physio *</label>
+      <div class="physio-choice" id="physio-choice">
+        <button type="button" class="physio-btn" id="btn-k" onclick="selectPhysio(0)"><span class="pdot dk"></span>Kilian</button>
+        <button type="button" class="physio-btn" id="btn-a" onclick="selectPhysio(1)"><span class="pdot da"></span>Alison</button>
+      </div>
+    </div>
+    <div class="row-fields">
+      <div class="field"><label>Prénom *</label><input type="text" id="inp-prenom" placeholder="Marie" autocomplete="given-name"></div>
+      <div class="field"><label>Nom *</label><input type="text" id="inp-nom" placeholder="Dupont" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label>Téléphone *</label><input type="tel" id="inp-phone" placeholder="+33 6 12 34 56 78" autocomplete="tel"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel-modal" onclick="closeModal()">Annuler</button>
+      <button class="btn-confirm" onclick="confirmBooking()">✓ Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL MODAL -->
+<div class="overlay" id="cancel-modal" onclick="handleCancelOvClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><h2>Annuler ce rendez-vous ?</h2><div class="slot-info" id="cancel-slot-info"></div></div>
+      <button class="close-btn" onclick="closeCancelModal()">✕</button>
+    </div>
+    <div class="cancel-info" id="cancel-info"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel-modal" onclick="closeCancelModal()">Garder</button>
+      <button class="btn-del" onclick="deleteBooking()">Annuler le RDV</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   CONFIG EMAILJS — remplacez les 3 valeurs ci-dessous
+   Guide : https://www.emailjs.com/docs/
+   Template variables attendues :
+     {{action}} {{patient}} {{day}} {{time}} {{physio}} {{phone}}
+   ===================================================== */
+const EMAILJS_PUBLIC_KEY  = 'VOTRE_CLE_PUBLIQUE';   // Account > General
+const EMAILJS_SERVICE_ID  = 'VOTRE_SERVICE_ID';      // Email Services
+const EMAILJS_TEMPLATE_ID = 'VOTRE_TEMPLATE_ID';     // Email Templates
+const NOTIF_EMAIL = 'lopez.renson@gmail.com';
+/* ===================================================== */
+
+const DAYS_FR = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const PHYSIOS  = ['Kilian','Alison'];
+
+/* ── Jours où Alison est ABSENTE (index lundi=0 … dimanche=6) ── */
+/* Semaine du 02/06/2025 : dimanche 01/06 = index 6 dans la semaine précédente
+   Pour la semaine courante (lundi 02/06) :
+     - Alison absente lundi 02/06 (d=0), vendredi 06/06 (d=4), samedi 07/06 (d=5)
+   On stocke les dates ISO où Alison est absente */
+const ALISON_ABSENT_DATES = new Set([
+  '2025-06-01', // dimanche 01/06
+  '2025-06-02', // lundi
+  '2025-06-05', // jeudi
+  '2025-06-06', // vendredi
+  '2025-06-07', // samedi
+]);
+
+/* Physios disponibles par jour (défaut hebdomadaire) */
+/* 0=lun 1=mar 2=mer 3=jeu 4=ven 5=sam 6=dim */
+const DAY_CONFIG_DEFAULT = {
+  0:[0,1], 1:[0,1], 2:[0,1], 3:[0,1], 4:[0,1], 5:[0], 6:[0]
+};
+
+function getDayConfig(dateISO) {
+  const physios = [];
+  physios.push(0); // Kilian toujours présent (lun-sam)
+  const d = new Date(dateISO);
+  const dow = d.getDay(); // 0=dim
+  const dowMon = (dow === 0) ? 6 : dow - 1; // 0=lun
+  if (dowMon >= 5) return [0]; // sam/dim: Kilian seul
+  // Alison présente sauf dates d'absence
+  if (!ALISON_ABSENT_DATES.has(dateISO)) physios.push(1);
+  return physios;
+}
+
+/* Pas de hachures — toutes les colonnes sont identiques */
+function isHatch(physioIdx, dowMon, time) {
+  return false;
+}
+
+const bookings = {};
+let currentMonday = getMonday(new Date());
+let pendingSlot = null;
+let cancelKey = null;
+let selPhysio = null;
+
+function getMonday(d) {
+  const day = new Date(d);
+  const dow = day.getDay();
+  day.setDate(day.getDate() - (dow === 0 ? 6 : dow - 1));
+  day.setHours(0,0,0,0);
+  return day;
+}
+function changeWeek(dir) {
+  currentMonday = new Date(currentMonday);
+  currentMonday.setDate(currentMonday.getDate() + dir*7);
+  render();
+}
+function goToday() { currentMonday = getMonday(new Date()); render(); }
+function fmt(d) { return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}); }
+function fmtFull(d) { return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}); }
+function fmtShort(d) { return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}); }
+function toISO(d) { return d.toISOString().slice(0,10); }
+
+function getSlots() {
+  const s=[];
+  for(let h=8;h<19;h++){
+    s.push(h.toString().padStart(2,'0')+':00');
+    s.push(h.toString().padStart(2,'0')+':30');
+  }
+  return s;
+}
+function slotKey(weekStr,d,p,t){ return weekStr+'_d'+d+'_p'+p+'_'+t; }
+
+/* ───────── RENDER ───────── */
+function render() {
+  const weekStr = toISO(currentMonday);
+  /* THEAD */
+  // Row 1: jour (spans all physio cols for that day)
+  let th = '<tr><th class="time-th" rowspan="2">Heure</th>';
+  for(let d=0;d<7;d++){
+    const dd = new Date(currentMonday); dd.setDate(dd.getDate()+d);
+    const physios = getDayConfig(toISO(dd));
+    const cols = physios.length || 1;
+    const isToday = dd.toDateString()===new Date().toDateString();
+    th += `<th colspan="${cols}" class="${isToday?'today-col':''} day-first">
+      <span class="day-pill">${DAYS_FR[d]}</span>
+    </th>`;
+  }
+  // Row 2: date + physio name per column
+  th += '</tr><tr>';
+  for(let d=0;d<7;d++){
+    const dd = new Date(currentMonday); dd.setDate(dd.getDate()+d);
+    const physios = getDayConfig(toISO(dd));
+    let first = true;
+    if(!physios.length){
+      th+=`<th class="day-first"><span class="day-date-sub">—</span></th>`;
+    } else {
+      for(const p of physios){
+        th+=`<th${first?' class="day-first"':''}>
+          <span class="day-date-sub">${fmt(dd)}</span>
+          <span class="physio-tag ${p===0?'tag-k':'tag-a'}">${PHYSIOS[p]}</span>
+        </th>`;
+        first=false;
+      }
+    }
+  }
+  th += '</tr>';
+  document.getElementById('thead').innerHTML = th;
+
+  /* TBODY */
+  const slots = getSlots();
+  const today0 = new Date(); today0.setHours(0,0,0,0);
+  let tb = '';
+  for(const time of slots){
+    const isHour = time.endsWith(':00');
+    tb += `<tr>`;
+    tb += `<td class="time-cell${isHour?' hour-mark':''}">${time}</td>`;
+    for(let d=0;d<7;d++){
+      const dd = new Date(currentMonday); dd.setDate(dd.getDate()+d);
+      const dateISO = toISO(dd);
+      const physios = getDayConfig(dateISO);
+      const dow = dd.getDay();
+      const dowMon = (dow===0)?6:dow-1;
+      const isPast = dd < today0;
+      let first=true;
+
+      if(!physios.length){
+        tb+=`<td class="day-first"><button class="slot" disabled style="cursor:default"></button></td>`;
+      } else {
+        for(const p of physios){
+          const hatch = isHatch(p, dowMon, time);
+          const key   = slotKey(weekStr,d,p,time);
+          const bk    = bookings[key];
+          const dfCls = first?' day-first':''; first=false;
+
+          if(hatch){
+            tb+=`<td${dfCls?` class="${dfCls.trim()}"`:''}>
+              <button class="slot" onclick="openModalSlot(${d},${p},'${time}','${weekStr}')"></button></td>`;
+          } else if(bk){
+            const cls = p===0?'booked-k':'booked-a';
+            tb+=`<td${dfCls?` class="${dfCls.trim()}"`:''}>
+              <button class="slot ${cls}" onclick="openCancelModal('${key}')" title="${bk.prenom} ${bk.nom} — ${bk.phone}">
+                ${bk.prenom} ${bk.nom[0]}.
+              </button></td>`;
+          } else if(isPast){
+            tb+=`<td${dfCls?` class="${dfCls.trim()}"`:''}>
+              <button class="slot" disabled style="cursor:default"></button></td>`;
+          } else {
+            tb+=`<td${dfCls?` class="${dfCls.trim()}"`:''}>
+              <button class="slot" onclick="openModalSlot(${d},${p},'${time}','${weekStr}')"></button></td>`;
+          }
+        }
+      }
+    }
+    tb += `</tr>`;
+  }
+  document.getElementById('tbody').innerHTML = tb;
+}
+
+/* ───────── MODAL OPEN ───────── */
+function buildDayOptions(preDay){
+  const sel=document.getElementById('inp-day'); sel.innerHTML='';
+  for(let d=0;d<7;d++){
+    const dd=new Date(currentMonday); dd.setDate(dd.getDate()+d);
+    const opt=document.createElement('option');
+    opt.value=d; opt.textContent=DAYS_FR[d]+' '+fmt(dd);
+    if(d===preDay) opt.selected=true;
+    sel.appendChild(opt);
+  }
+}
+function buildTimeOptions(preTime){
+  const sel=document.getElementById('inp-time'); sel.innerHTML='';
+  getSlots().forEach(t=>{
+    const opt=document.createElement('option');
+    opt.value=t; opt.textContent=t;
+    if(t===preTime) opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+function openModalFree(){
+  const today=new Date(); const dow=today.getDay();
+  buildDayOptions((dow===0)?6:dow-1);
+  buildTimeOptions('09:00');
+  clearModalFields(); selectPhysio(null);
+  document.getElementById('modal-info').textContent='';
+  document.getElementById('modal').classList.add('open');
+  pendingSlot=null;
+  setTimeout(()=>document.getElementById('inp-prenom').focus(),100);
+}
+function openModalSlot(dayIdx,physioIdx,time,weekStr){
+  buildDayOptions(dayIdx); buildTimeOptions(time);
+  clearModalFields(); selectPhysio(physioIdx);
+  pendingSlot={dayIdx,physioIdx,time,weekStr};
+  document.getElementById('modal-info').textContent='';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('inp-prenom').focus(),100);
+}
+function clearModalFields(){
+  ['inp-prenom','inp-nom','inp-phone'].forEach(id=>{
+    document.getElementById(id).value='';
+    document.getElementById(id).classList.remove('error');
+  });
+  document.getElementById('physio-choice').classList.remove('err');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); pendingSlot=null; }
+function handleOvClick(e){ if(e.target===document.getElementById('modal')) closeModal(); }
+
+/* ───────── PHYSIO SELECT ───────── */
+function selectPhysio(p){
+  selPhysio=p;
+  document.getElementById('btn-k').className='physio-btn'+(p===0?' sel-k':'');
+  document.getElementById('btn-a').className='physio-btn'+(p===1?' sel-a':'');
+  document.getElementById('physio-choice').classList.remove('err');
+}
+
+/* ───────── CONFIRM ───────── */
+function confirmBooking(){
+  const prenom=document.getElementById('inp-prenom').value.trim();
+  const nom=document.getElementById('inp-nom').value.trim();
+  const phone=document.getElementById('inp-phone').value.trim();
+  const dayIdx=parseInt(document.getElementById('inp-day').value);
+  const time=document.getElementById('inp-time').value;
+  let ok=true;
+  if(!prenom){document.getElementById('inp-prenom').classList.add('error');ok=false;}
+  if(!nom){document.getElementById('inp-nom').classList.add('error');ok=false;}
+  if(!phone){document.getElementById('inp-phone').classList.add('error');ok=false;}
+  if(selPhysio===null){document.getElementById('physio-choice').classList.add('err');ok=false;}
+  if(!ok) return;
+
+  const dd=new Date(currentMonday); dd.setDate(dd.getDate()+dayIdx);
+  const physios=getDayConfig(toISO(dd));
+  if(!physios.includes(selPhysio)){showToast('⚠ '+PHYSIOS[selPhysio]+' ne travaille pas ce jour','error');return;}
+
+  const weekStr=toISO(currentMonday);
+  const key=slotKey(weekStr,dayIdx,selPhysio,time);
+  if(bookings[key]){showToast('⚠ Créneau déjà réservé','error');return;}
+
+  bookings[key]={prenom,nom,phone,physioIdx:selPhysio};
+  closeModal(); render();
+  showToast('✓ RDV confirmé — '+prenom+' '+nom+' à '+time+' avec '+PHYSIOS[selPhysio]);
+  sendNotif({prenom,nom,phone,day:fmtFull(dd),time,physio:PHYSIOS[selPhysio],action:'Nouvelle réservation'});
+}
+
+/* ───────── CANCEL MODAL ───────── */
+function openCancelModal(key){
+  const bk=bookings[key]; if(!bk) return;
+  cancelKey=key;
+  const parts=key.split('_');
+  const d=parseInt(parts[1].replace('d',''));
+  const t=parts[3];
+  const dd=new Date(currentMonday); dd.setDate(dd.getDate()+d);
+  document.getElementById('cancel-slot-info').textContent=fmtFull(dd)+' à '+t;
+  document.getElementById('cancel-info').innerHTML=
+    `<strong>${bk.prenom} ${bk.nom}</strong><br>${bk.phone} — ${PHYSIOS[bk.physioIdx]}`;
+  document.getElementById('cancel-modal').classList.add('open');
+}
+function closeCancelModal(){ document.getElementById('cancel-modal').classList.remove('open'); cancelKey=null; }
+function handleCancelOvClick(e){ if(e.target===document.getElementById('cancel-modal')) closeCancelModal(); }
+function deleteBooking(){
+  if(!cancelKey) return;
+  const bk=bookings[cancelKey];
+  const parts=cancelKey.split('_');
+  const d=parseInt(parts[1].replace('d',''));
+  const t=parts[3];
+  const dd=new Date(currentMonday); dd.setDate(dd.getDate()+d);
+  delete bookings[cancelKey];
+  closeCancelModal(); render();
+  showToast('RDV annulé — '+bk.prenom+' '+bk.nom);
+  sendNotif({prenom:bk.prenom,nom:bk.nom,phone:bk.phone,day:fmtFull(dd),time:t,physio:PHYSIOS[bk.physioIdx],action:'Annulation'});
+}
+
+/* ───────── TOAST ───────── */
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(type==='error'?' error-toast':'');
+  setTimeout(()=>t.className='toast',3500);
+}
+
+/* ───────── EMAIL NOTIFICATION ───────── */
+function sendNotif(data){
+  if(EMAILJS_PUBLIC_KEY==='VOTRE_CLE_PUBLIQUE'||typeof emailjs==='undefined') return;
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID,{
+    to_email: NOTIF_EMAIL,
+    action:   data.action,
+    patient:  data.prenom+' '+data.nom,
+    day:      data.day,
+    time:     data.time,
+    physio:   data.physio,
+    phone:    data.phone,
+  }).then(()=>console.log('Email envoyé'))
+    .catch(e=>console.warn('EmailJS:',e));
+}
+
+
+render();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" onload="
+  if(typeof EMAILJS_PUBLIC_KEY!=='undefined'&&EMAILJS_PUBLIC_KEY!=='VOTRE_CLE_PUBLIQUE'){
+    emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
+    
+  }
+"></script>
+</body>
+</html>
